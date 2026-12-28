@@ -1,6 +1,6 @@
-# Free Duolingo English Test Practice (Beta)
+# Free Duolingo English Test Practice
 
-One full model test with every question type in the Duolingo English Test Question Guide (2026). Free, no sign-up, no ads.
+10 full model tests with every question type in the Duolingo English Test Question Guide (2026). Free, no sign-up, no ads.
 
 **Live:** https://debapriyoguha.github.io/duolingo/
 
@@ -11,6 +11,6 @@ One full model test with every question type in the Duolingo English Test Questi
 
 The real test takes about one hour, adapts to you and is scored from 10 to 160. Here, simple picture scenes stand in for photos. Writing and speaking tasks have sample answers for self-checking. More free tools: https://debapriyoguha.github.io/study/
 
-Beta: more model tests are coming. Original practice questions, not affiliated with Duolingo.
+Original practice questions, not affiliated with Duolingo.
 
 License: MIT
