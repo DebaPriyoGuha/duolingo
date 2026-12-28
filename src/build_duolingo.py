@@ -77,18 +77,18 @@ for passage, sents, gap, hl, idea, title in IR:
 # Interactive Listening (2-3 scenarios): Listen and Respond, then Summarize the Conversation
 IL = [
  ("You are talking with your professor about a late assignment.", "m",
-  [("Professor: I noticed you didn't hand in your essay yesterday. What happened?", ["I'm sorry, I was sick and couldn't finish it. Could I have a few more days?", "Yes, the essay was about history.", "I handed it in last year.", "Thank you, I like your class."], 0),
-   ("Professor: I can give you until Friday. Will that be enough time?", ["Yes, Friday works. Thank you so much.", "No, I don't like Fridays.", "It's Thursday today.", "I have two essays."], 0),
-   ("Professor: Do you need any help with the topic?", ["Actually, yes. I'm not sure how to start my conclusion.", "The topic is on page five.", "I helped my friend yesterday.", "No, I didn't read it."], 0),
-   ("Professor: Try summarizing your three main points, then say why they matter.", ["That makes sense. I'll try that tonight.", "My points are long.", "Why does it matter?", "I don't have a pen."], 0),
-   ("Professor: Good. Send it to me by email when it's ready.", ["Will do. Thanks again for understanding.", "My email is broken.", "I'll print it next year.", "You're welcome."], 0)],
+  [("Professor: I noticed you didn't hand in your essay yesterday. What happened?", ["I'm sorry, I was sick and couldn't finish it. Could I have a few more days?", "Yes, I handed in my history essay last week.", "I think the essay is due next month.", "I'm sorry, I didn't know you were teaching this class."], 0),
+   ("Professor: I can give you until Friday. Will that be enough time?", ["Yes, Friday works. Thank you so much.", "Could I have until next year?", "I already finished it yesterday.", "Friday? I thought the class was on Monday."], 0),
+   ("Professor: Do you need any help with the topic?", ["Actually, yes. I'm not sure how to start my conclusion.", "No, I don't need the topic.", "Yes, could you write the essay for me?", "The topic is the same as last term's."], 0),
+   ("Professor: Try summarizing your three main points, then say why they matter.", ["That makes sense. I'll try that tonight.", "I only have one point.", "Should I write a new essay instead?", "Why do the points matter?"], 0),
+   ("Professor: Good. Send it to me by email when it's ready.", ["Will do. Thanks again for understanding.", "I'll bring a printed copy next month.", "Could I send it by post?", "I don't have your email, so I'll skip it."], 0)],
   "I talked with my professor about my late essay. I explained that I was sick, and she gave me until Friday. She also suggested that my conclusion should summarize my three main points and explain why they matter, and asked me to email the essay when it is ready."),
  ("You are asking a classmate about a study group.", "f",
-  [("Classmate: Hi! Are you joining our study group for the biology exam?", ["Yes, I'd love to. When do you meet?", "Biology is a science.", "I joined a gym.", "The exam was easy."], 0),
-   ("Classmate: We meet on Tuesdays and Thursdays at six, in the library.", ["Great, I'm free on both days.", "The library has books.", "Six is a number.", "I went on Monday."], 0),
-   ("Classmate: Could you bring your notes on cell structure? Ours are not very complete.", ["Of course, I'll bring them and make copies.", "Cells are very small.", "I don't have a structure.", "Notes are in music."], 0),
-   ("Classmate: We're also sharing the cost of a practice book. It's ten dollars each.", ["That's fine. Should I pay you on Tuesday?", "Books are heavy.", "Ten is too few.", "I don't read."], 0),
-   ("Classmate: Tuesday is perfect. See you then!", ["See you on Tuesday!", "Tuesday was yesterday.", "I see you now.", "Perfect is a word."], 0)],
+  [("Classmate: Hi! Are you joining our study group for the biology exam?", ["Yes, I'd love to. When do you meet?", "I already passed the chemistry exam.", "No, I'm in the drama club.", "The biology exam was last week."], 0),
+   ("Classmate: We meet on Tuesdays and Thursdays at six, in the library.", ["Great, I'm free on both days.", "So you meet on weekends?", "Is the library open on Sundays?", "I'm busy every day at six in the morning."], 0),
+   ("Classmate: Could you bring your notes on cell structure? Ours are not very complete.", ["Of course, I'll bring them and make copies.", "I don't take notes in history.", "Could you bring yours instead?", "My notes are on plants only."], 0),
+   ("Classmate: We're also sharing the cost of a practice book. It's ten dollars each.", ["That's fine. Should I pay you on Tuesday?", "Can I have it for free?", "I'll buy my own for fifty dollars.", "I don't read practice books."], 0),
+   ("Classmate: Tuesday is perfect. See you then!", ["See you on Tuesday!", "See you on Friday!", "Wait, which library?", "I can't come on Tuesday."], 0)],
   "I spoke with a classmate about joining a biology study group. The group meets on Tuesdays and Thursdays at six in the library. She asked me to bring my notes on cell structure, and each member pays ten dollars for a practice book, which I will pay on Tuesday."),
 ]
 for scen, voice, turns, summary in IL:
