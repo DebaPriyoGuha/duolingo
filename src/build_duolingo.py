@@ -1,4 +1,5 @@
-"""Duolingo English Test model test 1 (question types and counts from the DET Question Guide 2026). Writes ../../Duolingo/github/duolingo/data.js"""
+"""Duolingo English Test model tests 1-20 (question types and counts from the DET Question Guide 2026). Test 1 is written here, tests 2-10 come from det_bank1/det_bank2,
+tests 11-20 (harder) from det_bank3/det_bank4. Writes ../../Duolingo/github/duolingo/data.js"""
 import json, os, random, re
 
 def mc(q, opts, ans, why, skill, passage=None, listen=None, voice=None, speakers=None, shuffle=True):
@@ -117,10 +118,11 @@ SAMPLES = [task("write", "Writing Sample", "<b>Writing Sample (prepare 30 second
                 "I partly agree. Big cities offer more jobs, better universities and many cultural activities, so they are good for young people who want to build a career. However, small towns are quieter, cheaper and safer, which many families prefer. For me, a city is better while I study and start working, but I would like to move to a smaller town later for a calmer life.", words=120),
            task("speak", "Speaking Sample", "<b>Speaking Sample (prepare 30 seconds, speak 3 minutes).</b> Talk about a person who has influenced your life. Who are they, what did they do, and why were they important to you? (This sample is sent to institutions.)",
                 "The person who influenced me most is my high school math teacher. She stayed after class to help students who were struggling and always explained problems in simple steps. Because of her, I stopped being afraid of math and later chose to study engineering. She taught me that patience and practice matter more than talent.", secs=180, prep=30)]
-# ---------------- tests 2-10 from the banks ----------------
+# ---------------- tests 2-20 from the banks ----------------
 import math
-import det_bank1 as B1, det_bank2 as B2
-def ctest(par, n=8):
+import det_bank1 as B1, det_bank2 as B2, det_bank3 as B3, det_bank4 as B4
+def ctest_v1(par, n=8):
+    """C-test used by tests 2-10 (kept as published so saved answers and history still line up)."""
     sents = par.split(". "); head = sents[0] + ". "; rest = ". ".join(sents[1:])
     toks = rest.split(" "); out, k, gaps, pick = [], 0, [], 0
     for t in toks:
@@ -130,28 +132,49 @@ def ctest(par, n=8):
         else: out.append(t)
         if len(w) >= 4: pick += 1
     return head + " ".join(out), gaps
+def ctest(par, n=7):
+    """C-test for tests 11-20: the first sentence stays whole, then every second word of 4+ letters loses its second half (n gaps, as in test 1).
+    Skips proper nouns and words with an apostrophe or hyphen. Short paragraphs get n gaps spread evenly."""
+    sents = par.split(". "); head = sents[0] + ". "; rest = ". ".join(sents[1:])
+    toks = rest.split(" "); words = [re.sub(r"[^A-Za-z]", "", t) for t in toks]
+    cand = [i for i, w in enumerate(words) if len(w) >= 4 and w in toks[i] and not (w[0].isupper() and i > 0 and not toks[i - 1].endswith("."))]
+    pick = cand[::2][:n] if len(cand) >= 2 * n - 1 else [cand[round(j * (len(cand) - 1) / (n - 1))] for j in range(n)]
+    assert len(set(pick)) == n, par
+    out, gaps = list(toks), []
+    for k, i in enumerate(pick, 1):
+        w = words[i]; pre = w[:math.ceil(len(w) / 2)]; gaps.append((w, pre)); out[i] = toks[i].replace(w, f"<b>{pre}<span class='ex-gap'>({k})</span></b>", 1)
+    return head + " ".join(out), gaps
+def balance(items, seed):
+    """Tests 11-20: put the right option of the 4-option items at positions A-D equally often (shuffled order)."""
+    idx = [k for k, it in enumerate(items) if len(it.get("opts", [])) == 4]
+    tg = [j % 4 for j in range(len(idx))]; random.Random(seed).shuffle(tg)
+    for k, p in zip(idx, tg):
+        it = items[k]; right = it["opts"][it["ans"]]; rest = [o for j, o in enumerate(it["opts"]) if j != it["ans"]]
+        rest.insert(p, right); it["opts"], it["ans"] = rest, p
 TESTS = [{"name": "Model Test 1", "sections": [{"name": "Adaptive test", "minutes": 50, "intro": "All question types in one timed section. In the real test each question has its own short timer.", "items": A},
                                                {"name": "Writing and Speaking Samples", "minutes": 9, "intro": "Unscored here. In the real test these samples are shared with institutions.", "items": SAMPLES}]}]
-for t in range(9):
+for t in range(19):
+    W, R, b = (B1, B2, t) if t < 9 else (B3, B4, t - 9)  # word/task bank, reading/listening bank, index inside the bank
     X = []
-    words = [(w, 1) for w in B1.REAL[8 * t:8 * t + 8]] + [(w, 0) for w in B1.FAKE[8 * t:8 * t + 8]]
+    words = [(w, 1) for w in W.REAL[8 * b:8 * b + 8]] + [(w, 0) for w in W.FAKE[8 * b:8 * b + 8]]
     random.Random(f"det-rs-{t}").shuffle(words)
     for w, real in words:
         X.append(mc(f"<b>Read and Select.</b> Is this a real English word?<div style='font-size:28px;margin:10px 0'><b>{w}</b></div>", ["Yes, it is a real English word", "No, it is not a real word"], 0 if real else 1,
                     f"\"{w}\" is {'a real English word' if real else 'not a real English word'}.", "Read and Select", shuffle=False))
-    for sent, w in B1.FB[7 * t:7 * t + 7]:
+    for sent, w in W.FB[7 * b:7 * b + 7]:
+        i = sent.find(w); assert i >= 0 and not sent[i - 1:i].isalpha() and not sent[i + len(w):i + len(w) + 1].isalpha(), (sent, w)
         pre = w[:max(2, math.ceil(len(w) / 2))]
         X.append(fill("Fill in the Blanks", f"<b>Fill in the Blanks.</b> Type the missing letters to complete the word.<br><i>{sent.replace(w, pre + '___', 1)}</i><br>Type the whole word.", [w], f"The word is <b>{w}</b>."))
-    for par in B1.RCP[2 * t:2 * t + 2]:
-        shown, gaps = ctest(par)
+    for par in W.RCP[2 * b:2 * b + 2]:
+        shown, gaps = ctest(par) if t >= 9 else ctest_v1(par)
         for k, (w, pre) in enumerate(gaps, 1):
             X.append(fill("Read and Complete", f"<b>Read and Complete.</b> Gap ({k}): type the whole word that begins <b>{pre}…</b>", w, f"The word is <b>{w}</b>.", passage=shown))
-    for sent in B1.LT[7 * t:7 * t + 7]:
+    for sent in W.LT[7 * b:7 * b + 7]:
         X.append(fill("Listen and Type", "<b>Listen and Type.</b> Play the sentence, then type exactly what you hear.", sent, f"\"{sent}\"", listen=sent, voice="m" if t % 2 else "f"))
-    for title, text, five, gap, hl, idea, ttl in B2.IR[2 * t:2 * t + 2]:
+    for title, text, five, gap, hl, idea, ttl in R.IR[2 * b:2 * b + 2]:
         passage = f"<b>{title}</b><p>{text}</p>"; gapped = passage
         for k, (w, wr) in enumerate(five, 1):
-            i = gapped.find(" " + w); assert i >= 0, (title, w)
+            i = gapped.find(" " + w); assert i >= 0 and not gapped[i + 1 + len(w)].isalpha(), (title, w)
             gapped = gapped[:i + 1] + f"<span class='ex-gap'>({k})</span>" + gapped[i + 1 + len(w):]
         for k, (w, wr) in enumerate(five, 1):
             X.append(mc(f"<b>Interactive Reading: Complete the Sentences.</b> Choose the best word for blank ({k}).", [w] + wr, 0, f"The passage uses \"{w}\".", "Interactive Reading", passage=gapped))
@@ -159,28 +182,33 @@ for t in range(9):
         X.append(mc(f"<b>Interactive Reading: Highlight the Answer.</b> {hl[0]}", [hl[1]] + hl[2], 0, "This is stated in the passage.", "Interactive Reading", passage=passage))
         X.append(mc("<b>Interactive Reading: Identify the Idea.</b> What is the main idea of the passage?", [idea[0]] + idea[1], 0, "It covers the whole passage, not one detail.", "Interactive Reading", passage=passage))
         X.append(mc("<b>Interactive Reading: Title the Passage.</b> Which is the best title?", [ttl[0]] + ttl[1], 0, "It matches the main idea.", "Interactive Reading", passage=passage))
-    for scen, voice, turns, summary in B2.IL[2 * t:2 * t + 2]:
+    for scen, voice, turns, summary in R.IL[2 * b:2 * b + 2]:
         for line, right, wrongs in turns:
             X.append(mc(f"<b>Interactive Listening: Listen and Respond.</b> {scen} Play the audio and choose the best reply.", [right] + wrongs, 0, "This reply fits the conversation.", "Interactive Listening", listen=line, voice=voice))
         X.append(task("write", "Interactive Listening: Summarize the Conversation", f"<b>Summarize the Conversation (75 seconds).</b> {scen} Write a short summary of the conversation.", summary, words=40, passage="<br>".join(l for l, _, _ in turns)))
-    for pic, sample in B1.PHOTOS[3 * t:3 * t + 3]:
+    for pic, sample in W.PHOTOS[3 * b:3 * b + 3]:
         X.append(task("write", "Write About the Photo", "<b>Write About the Photo (1 minute).</b> Write one or more sentences that describe the picture.", sample, words=15, passage=f"<div style='font-size:46px;text-align:center'>{pic}</div>"))
-    p1, p2, smp = B1.PROMPTS[t]
+    p1, p2, smp = W.PROMPTS[b]
     X.append(task("write", "Interactive Writing", f"<b>Interactive Writing (5 minutes, then 3 minutes).</b> Part 1: {p1} Part 2 (follow-up): {p2}", smp, words=100))
-    pic, smp = B1.SPEAK_PHOTO[t]
+    pic, smp = W.SPEAK_PHOTO[b]
     X.append(task("speak", "Speak About the Photo", "<b>Speak About the Photo (prepare 20 seconds, speak 90 seconds).</b> Describe the picture in as much detail as you can.", smp, secs=90, prep=20, passage=f"<div style='font-size:46px;text-align:center'>{pic}</div>"))
-    q, smp = B1.READ_SPEAK[t]
+    q, smp = W.READ_SPEAK[b]
     X.append(task("speak", "Read, Then Speak", f"<b>Read, Then Speak (prepare 20 seconds, speak 90 seconds).</b> {q}", smp, secs=90, prep=20))
-    for qq in B1.INT_SPEAK[t]:
+    for qq in W.INT_SPEAK[b]:
         X.append(task("speak", "Interactive Speaking", "<b>Interactive Speaking (35 seconds).</b> Play the question and answer it aloud.", "Answer in two or three full sentences: give your view and one reason or example.", secs=35, listen=qq, voice="m" if t % 2 == 0 else "f"))
-    wq, ws = B1.WRITE_SAMPLE[t]; sq, ss = B1.SPEAK_SAMPLE[t]
+    if t >= 9: balance(X, f"det-bal-{t}")
+    wq, ws = W.WRITE_SAMPLE[b]; sq, ss = W.SPEAK_SAMPLE[b]
     S2 = [task("write", "Writing Sample", f"<b>Writing Sample (prepare 30 seconds, write 5 minutes).</b> {wq} (This sample is sent to institutions.)", ws, words=120),
           task("speak", "Speaking Sample", f"<b>Speaking Sample (prepare 30 seconds, speak 3 minutes).</b> {sq} (This sample is sent to institutions.)", ss, secs=180, prep=30)]
     TESTS.append({"name": f"Model Test {t + 2}", "sections": [{"name": "Adaptive test", "minutes": 50, "intro": "All question types in one timed section. In the real test each question has its own short timer.", "items": X},
                                                               {"name": "Writing and Speaking Samples", "minutes": 9, "intro": "Unscored here. In the real test these samples are shared with institutions.", "items": S2}]})
 print("tests", len(TESTS), [len(t["sections"][0]["items"]) for t in TESTS])
-EXAM = {"tests": TESTS, "beta": False, "voiceBase": 2, "id": "duolingo", "title": "Duolingo English Test", "short": "Duolingo", "version": "2026.12.29.1", "accent": "en-US", "voiceVariant": 2,
-        "intro": "Ten full model tests with every question type in the Duolingo English Test Question Guide (2026): Read and Select, Fill in the Blanks, Read and Complete, Listen and Type, Interactive Reading, Interactive Listening, Write About the Photo, Interactive Writing, Speak About the Photo, Read, Then Speak, Interactive Speaking, and the Writing and Speaking Samples. The real test takes about one hour, is adaptive, and is scored from 10 to 160.",
+from collections import Counter
+SHAPE = [Counter(it["skill"] for it in s["items"]) for s in TESTS[0]["sections"]]
+for T in TESTS[10:]: assert [Counter(it["skill"] for it in s["items"]) for s in T["sections"]] == SHAPE, (T["name"], SHAPE)
+NUMW = {10: "Ten", 11: "Eleven", 12: "Twelve", 13: "Thirteen", 14: "Fourteen", 15: "Fifteen", 16: "Sixteen", 17: "Seventeen", 18: "Eighteen", 19: "Nineteen", 20: "Twenty"}
+EXAM = {"tests": TESTS, "beta": False, "voiceBase": 2, "id": "duolingo", "title": "Duolingo English Test", "short": "Duolingo", "version": "2027.01.02.1", "accent": "en-US", "voiceVariant": 2,
+        "intro": f"{NUMW.get(len(TESTS), len(TESTS))} full model tests with every question type in the Duolingo English Test Question Guide (2026): Read and Select, Fill in the Blanks, Read and Complete, Listen and Type, Interactive Reading, Interactive Listening, Write About the Photo, Interactive Writing, Speak About the Photo, Read, Then Speak, Interactive Speaking, and the Writing and Speaking Samples. The real test takes about one hour, is adaptive, and is scored from 10 to 160.",
         "scoreNote": "This is a raw count of correct answers, not an official Duolingo score (10 to 160).",
         "sections": [{"name": "Adaptive test", "minutes": 50, "intro": "All question types in one timed section. In the real test each question has its own short timer.", "items": A},
                      {"name": "Writing and Speaking Samples", "minutes": 9, "intro": "Unscored here. In the real test these samples are shared with institutions.", "items": SAMPLES}]}
